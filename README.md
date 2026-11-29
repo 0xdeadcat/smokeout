@@ -42,10 +42,14 @@ per connection tcp health, per process dns latency, layer 7 protocol metrics
 including tls plaintext, java method level timings, on and off cpu flame
 graphs. the data feeds gala-spider (cluster topology) and gala-anteater
 (anomaly detection), with gala-ops on the server side. the branding is
-a-ops, "intelligent operations". documented production use includes
-huawei cloud stack, which runs it for link and metric collection.
-openEuler's installed base is projected past 20 million instances by the
-end of 2026, and gala-gopher now ships in the main update channel.
+a-ops, "intelligent operations". openEuler's home turf is chinese
+infrastructure: the three major carriers (china mobile, china telecom,
+china unicom) and six major banks run it in core business systems, china
+telecom's ctyunos is built on it, and it holds roughly 60 percent of the
+chinese server os market with a projected 22 million installations by end
+of 2026. gala-gopher ships in the main update channel and documented
+production use includes huawei cloud stack, which runs it for link and
+metric collection.
 
 it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
 but wherever it is installed it runs as root. two supported deployments,
