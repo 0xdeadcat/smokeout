@@ -100,5 +100,6 @@ because the process name says so.
 
 ## requirements
 
-local unprivileged shell, gala-gopher running, python3, openssl,
-unprivileged user namespaces.
+local unprivileged shell, gala-gopher running, python3 (present on stock
+openEuler images: dnf and cloud-init are python), unprivileged user
+namespaces.
