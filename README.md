@@ -62,11 +62,13 @@ including tls plaintext, java method level timings, on and off cpu flame
 graphs. the data feeds gala-spider (cluster topology) and gala-anteater
 (anomaly detection), with gala-ops on the server side. the branding is
 a-ops, "intelligent operations". openEuler's home turf is chinese
-infrastructure: the three major carriers (china mobile, china telecom,
-china unicom) and six major banks run it in core business systems, china
-telecom's ctyunos is built on it, and it holds roughly 60 percent of the
-chinese server os market with a projected 22 million installations by end
-of 2026. gala-gopher ships in the main update channel.
+infrastructure. the three carriers (china mobile, china telecom, china
+unicom) and six major banks run it in core business systems. telecom's
+ctyunos, built on openEuler, ships in telecom, state owned enterprise
+and government sectors, and some twenty one vendors sell commercial
+derivatives (kylin, uniontech, ctyunos among them) that carry it into
+their own. it holds roughly 60 percent of the chinese server os market
+with a projected 22 million installations by end of 2026. gala-gopher ships in the main update channel.
 
 documented real world use:
 
@@ -133,8 +135,9 @@ because the process name says so.
 - `/tmp` is mounted nosuid on openEuler, the shell lands in `/var/tmp`
 - the daemon can only overwrite files, not create them, so the target
   must already exist
-- the demo target file is `/etc/profile.d/sm3sum.sh`, restored by the lab
-  reset script
+- the demo target file is `/etc/profile.d/sm3sum.sh`, shipped by
+  coreutils on every openEuler install (it aliases sm3sum, the chinese
+  sm3 hash, to cksum), so the target exists on any box
 
 ## requirements
 
