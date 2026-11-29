@@ -10,12 +10,9 @@ clearing gopher holes
       _SiCk // afflicted.sh
 ```
 
-`afflicted.sh` — PoC for **GALA-GOPHER-001** — unprivileged local user to root on hosts running
-openEuler's gala-gopher observability agent (java-attach path, symlink-following
-`chown()` in `_set_attach_argv`). Validated against gala-gopher 2.0.1-2 on
-openEuler 24.03 LTS with `fs.protected_symlinks=1` enabled.
-
-One command, no arguments, no passwords, no setup:
+local root exploit for gala-gopher, the monitoring agent openEuler ships for
+its observability stack. one command from any unprivileged account, no
+passwords, no setup:
 
 ```
 $ ./afflicted.sh
@@ -23,83 +20,88 @@ $ ./afflicted.sh
 [+] api up, probe armed, bait: JvmProbeAgent1_0.jar, JvmProbeAgent.jar
 [*] /etc/pam.d/system-auth
 [+] pam_permit in system-auth
-...
+[*] /etc/pam.d/password-auth
+[+] pam_permit in password-auth
+[*] /etc/profile.d/sm3sum.sh
+[*] waiting on root login
+[+] /var/tmp/.gala uid=0 4755
 [+] shell ready
 .gala-5.2# id
 uid=1000(pentest) gid=1000(pentest) euid=0(root)
 ```
 
-## The target
+tested against gala-gopher 2.0.1 on openEuler 24.03 LTS, default install,
+kernel symlink protections on.
 
-gala-gopher is the data-collection agent of openEuler's **gala**
-observability platform — an eBPF + Java-agent, "non-intrusive" monitoring
-framework. It feeds metrics, events and perf data to the gala stack
-(gala-spider aggregates per-node data into cluster-wide service topology)
-for topology mapping and fault root-cause analysis. It lives in openEuler's
-EPOL repo, opt-in via `dnf install gala-gopher`, and anchors the a-ops
-"intelligent operations" story on openEuler fleets — Huawei-ecosystem
-enterprise and telecom deployments being the natural habitat.
-
-What it watches, without instrumenting your apps:
-
-- node / container / device CPU, memory, I/O, network statistics
-- per-connection TCP health (retransmits, RSTs, queue overflows)
-- per-process DNS latency and error rates
-- L7 protocol metrics — http, dns, redis, mysql, ... including TLS
-  plaintext
-- Java method-level performance, via agent attach into target JVMs
-- on-cpu / off-cpu / memory flame graphs
-
-Two supported deployments, both root:
-
-- systemd service — the shipped unit has no `User=`; stock install runs
-  as root
-- the official container: `docker run --privileged --pid=host
-  --network=host -v /:/host` (hub.oepkgs.net/a-ops), or the k8s
-  DaemonSet equivalent — one per node
-
-There is no unprivileged mode and there cannot be one: loading the eBPF
-probes needs CAP_BPF/CAP_SYS_ADMIN, the agent reads every process's
-/proc, and the Java feature injects agents into other users' JVMs. Its
-control plane is a REST API on 127.0.0.1:9999 with no authentication —
-any local user can reconfigure probes.
-
-If gala-gopher is on the box, it is root, on every node of the fleet.
-
-## How it works
-
-1. preflight — recon via the unauthenticated probe-config API on
-   `127.0.0.1:9999`; arms the jvm probe itself (no admin interaction)
-2. a process with `comm=java` runs inside `unshare -Ur -m` with a private
-   tmpfs `/tmp` — symlink owner matches dir owner, exempting the daemon's
-   `chown()` from `fs.protected_symlinks`
-3. the root probe attaches to it, `chown()`s
-   `/proc/<pid>/root/tmp/JvmProbeAgent1_0.jar` — which follows the attacker
-   symlink to any root-owned file
-4. stages: flip `/etc/pam.d/*` (pam_permit), flip an existing
-   `/etc/profile.d/*.sh`, trigger one root login, root drops
-   `/var/tmp/.gala` (setuid 4755), script execs into it
-
-## Modes
+## modes
 
 | command | result |
 |---|---|
 | `./afflicted.sh` | interactive root shell |
-| `./afflicted.sh pwn` | uid-0 account `sick` / `meow` in passwd + shadow |
-| `./afflicted.sh backdoor` | `pam_permit` in both PAM stacks — any user, any password |
+| `./afflicted.sh pwn` | root account `sick` / `meow` in passwd and shadow |
+| `./afflicted.sh backdoor` | any user, any password, system wide |
 
-## Requirements
+## the target
 
-- local unprivileged shell on the target
-- gala-gopher running (RPM service or the official privileged container —
-  it is root in every supported deployment; there is no unprivileged mode)
-- python3, openssl, unprivileged user namespaces
+gala-gopher is the data collection agent of openEuler's gala observability
+platform. it uses eBPF and java agents to watch a host without touching the
+applications: cpu, memory, io and network stats per node and per container,
+per connection tcp health, per process dns latency, layer 7 protocol metrics
+including tls plaintext, java method level timings, on and off cpu flame
+graphs. a second component, gala-spider, stitches the per node data into
+cluster wide service topology. together they are the a-ops "intelligent
+operations" stack, deployed on openEuler fleets, mostly huawei ecosystem
+enterprise and telecom.
 
-## Notes
+it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
+but wherever it is installed it runs as root. two supported deployments,
+both root:
 
-- `/tmp` is mounted `nosuid` on openEuler — the shell lands in `/var/tmp`
-- the daemon's `copy_file` cannot create files, only overwrite — the
-  chown target must already exist
-- probe config pushes only re-scan on snooper *change*; the script
-  alternates snooper content to force re-pushes
+- systemd service. the shipped unit has no User= line, stock install runs
+  as root
+- the official container: `docker run --privileged --pid=host
+  --network=host -v /:/host`, or the k8s daemonset equivalent, one per node
 
+there is no unprivileged mode and there cannot be one. loading eBPF probes
+needs CAP_BPF, the agent reads every process in /proc, and the java feature
+injects agents into jvms belonging to other users. its control plane is a
+rest api on 127.0.0.1:9999 with no authentication, so any local user can
+reconfigure the probes.
+
+if gala-gopher is on the box, it is root, on every node of the fleet.
+
+## how it works
+
+the java monitoring feature works by attaching a jar to processes named
+`java`. to do that the agent copies its jar into `/tmp` of the target
+process and chowns it to the process owner. it does this with plain
+`chown()`, which follows symlinks, and it believes a process is java
+because the process name says so.
+
+1. run a process with its name set to `java` (prctl) inside a user and
+   mount namespace with a private `/tmp`. in our own `/tmp` the symlink
+   owner matches the directory owner, which exempts the daemon from the
+   kernel's symlink protection
+2. the probe config api has no auth, so the script enables the java probe
+   itself and toggles the config to force the daemon to rescan processes
+3. the root daemon attaches, chowns what it thinks is its jar in our
+   `/tmp`. it is our symlink. we point it at any root owned file and now
+   we own that file
+4. own `/etc/pam.d/*`, prepend `pam_permit`: any password logs in as
+   anyone. own an existing `/etc/profile.d/*.sh` (no ownership check on
+   sourcing): the next root login shell runs our two lines, drops
+   `/var/tmp/.gala` as setuid root. the script triggers the login itself
+   and execs into the shell
+
+## notes
+
+- `/tmp` is mounted nosuid on openEuler, the shell lands in `/var/tmp`
+- the daemon can only overwrite files, not create them, so the target
+  must already exist
+- the demo target file is `/etc/profile.d/sm3sum.sh`, restored by the lab
+  reset script
+
+## requirements
+
+local unprivileged shell, gala-gopher running, python3, openssl,
+unprivileged user namespaces.
