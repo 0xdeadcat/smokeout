@@ -33,6 +33,25 @@ uid=1000(pentest) gid=1000(pentest) euid=0(root)
 tested against gala-gopher 2.0.1 on openEuler 24.03 LTS, default install,
 kernel symlink protections on.
 
+## versions
+
+the vulnerable code is the shared java attach library
+(`ebpf.probe/src/lib/java_support.c`), used by both jvmprobe and the l7
+probe with ssl support. checked against upstream tags:
+
+- 2.0.2, current release and the version in the main update channel:
+  same `access()` and `chown()` lines, source identical to what is
+  exploited here
+- 2.0.1: lab validated
+- 1.0.0: no java attach code at all, the feature postdates it
+
+adapting to another gala-gopher target is mostly nothing. the agent
+filename is auto detected (version suffixes are tried in parallel), probe
+arming goes through the same unauthenticated rest api, and the chown,
+namespace and drop stages are version independent. an older or newer 2.x
+on another openEuler release should run as-is; the only expected
+adjustment is an agent filename not in the candidate list.
+
 ## the target
 
 gala-gopher is the data collection agent of openEuler's gala observability
@@ -47,11 +66,24 @@ infrastructure: the three major carriers (china mobile, china telecom,
 china unicom) and six major banks run it in core business systems, china
 telecom's ctyunos is built on it, and it holds roughly 60 percent of the
 chinese server os market with a projected 22 million installations by end
-of 2026. gala-gopher ships in the main update channel. the one clearly
-documented large scale user is huawei cloud stack, which runs it as its
-ebpf collection agent; huawei reports thousands of hcs production
-customers, 99 percent topology accuracy and three real elb
-troubleshooting cases from phase one.
+of 2026. gala-gopher ships in the main update channel.
+
+documented real world use:
+
+- huawei cloud stack, the clearest case. huawei's own engineering blog
+  describes running gala-gopher as the ebpf collection agent ("无侵入
+  链路和指标数据采集") with sermant as an added java probe inside the
+  gopher framework. context given: thousands of hcs production
+  customers, large per region vm fleets. phase one results: 99 percent
+  topology accuracy, communication matrix testing cut from a week to a
+  day, three real elb and apic troubleshooting cases
+- the upstream issue tracker shows unnamed production operators: a
+  multi department rich container host where the single flame graph
+  config broke, gaussdb primary and standby monitored via pgsliprobe,
+  operators asking how to run pyroscope reliably under a-ops
+- the carriers (china mobile, telecom, unicom) are documented openEuler
+  users at core business scale, but no public carrier branded
+  gala-gopher deployment exists. treat that as soil, not proof
 
 it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
 but wherever it is installed it runs as root. two supported deployments,
