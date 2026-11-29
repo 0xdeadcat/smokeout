@@ -1,4 +1,6 @@
-# afflicted.sh
+# smokeout
+
+clearing gopher holes
 
 ```
  _._     _,-'""`-._
@@ -8,7 +10,7 @@
       _SiCk // afflicted.sh
 ```
 
-PoC for **GALA-GOPHER-001** — unprivileged local user to root on hosts running
+`afflicted.sh` — PoC for **GALA-GOPHER-001** — unprivileged local user to root on hosts running
 openEuler's gala-gopher observability agent (java-attach path, symlink-following
 `chown()` in `_set_attach_argv`). Validated against gala-gopher 2.0.1-2 on
 openEuler 24.03 LTS with `fs.protected_symlinks=1` enabled.
