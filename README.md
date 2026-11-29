@@ -47,9 +47,11 @@ infrastructure: the three major carriers (china mobile, china telecom,
 china unicom) and six major banks run it in core business systems, china
 telecom's ctyunos is built on it, and it holds roughly 60 percent of the
 chinese server os market with a projected 22 million installations by end
-of 2026. gala-gopher ships in the main update channel and documented
-production use includes huawei cloud stack, which runs it for link and
-metric collection.
+of 2026. gala-gopher ships in the main update channel. the one clearly
+documented large scale user is huawei cloud stack, which runs it as its
+ebpf collection agent; huawei reports thousands of hcs production
+customers, 99 percent topology accuracy and three real elb
+troubleshooting cases from phase one.
 
 it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
 but wherever it is installed it runs as root. two supported deployments,
