@@ -17,7 +17,7 @@ passwords, no setup:
 ```
 $ ./exploit
 [*] checking target
-[+] api up, probe armed, bait: JvmProbeAgent1_0.jar, JvmProbeAgent.jar
+[+] gopher up, probe armed
 [*] /etc/pam.d/system-auth
 [+] pam_permit in system-auth
 [*] /etc/pam.d/password-auth
