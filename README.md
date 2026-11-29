@@ -40,10 +40,12 @@ platform. it uses eBPF and java agents to watch a host without touching the
 applications: cpu, memory, io and network stats per node and per container,
 per connection tcp health, per process dns latency, layer 7 protocol metrics
 including tls plaintext, java method level timings, on and off cpu flame
-graphs. a second component, gala-spider, stitches the per node data into
-cluster wide service topology. together they are the a-ops "intelligent
-operations" stack, deployed on openEuler fleets, mostly huawei ecosystem
-enterprise and telecom.
+graphs. the data feeds gala-spider (cluster topology) and gala-anteater
+(anomaly detection), with gala-ops on the server side. the branding is
+a-ops, "intelligent operations". documented production use includes
+huawei cloud stack, which runs it for link and metric collection.
+openEuler's installed base is projected past 20 million instances by the
+end of 2026, and gala-gopher now ships in the main update channel.
 
 it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
 but wherever it is installed it runs as root. two supported deployments,
@@ -54,10 +56,13 @@ both root:
 - the official container: `docker run --privileged --pid=host
   --network=host -v /:/host`, or the k8s daemonset equivalent, one per node
 
-there is no unprivileged mode and there cannot be one. loading eBPF probes
+the official docs say it outright: "the root permission is required for
+deploying and running gala-gopher". there is no unprivileged mode and
+there cannot be one. loading eBPF probes
 needs CAP_BPF, the agent reads every process in /proc, and the java feature
 injects agents into jvms belonging to other users. its control plane is a
-rest api on 127.0.0.1:9999 with no authentication, so any local user can
+rest api on 127.0.0.1:9999. ssl auth for it exists but the docs only
+"recommend" it for production, so it ships off, and any local user can
 reconfigure the probes.
 
 if gala-gopher is on the box, it is root, on every node of the fleet.
