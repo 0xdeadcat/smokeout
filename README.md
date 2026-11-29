@@ -17,7 +17,7 @@ passwords, no setup:
 ```
 $ ./exploit
 [*] checking target
-[+] gopher up, jvmprobe armed
+[+] gopher up, jvmprobe waiting
 [*] /etc/pam.d/system-auth
 [+] pam_permit in system-auth
 [*] /etc/pam.d/password-auth
