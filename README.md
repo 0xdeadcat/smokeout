@@ -33,6 +33,10 @@ uid=1000(pentest) gid=1000(pentest) euid=0(root)
 tested against gala-gopher 2.0.1 on openEuler 24.03 LTS, default install,
 kernel symlink protections on.
 
+`./exploit reset` puts the box back: it reuses the dropped shell to
+restore every flipped file from copies taken before each flip, then
+removes the shell and the copies. wrong passwords fail again after.
+
 ## versions
 
 the vulnerable code is the shared java attach library
