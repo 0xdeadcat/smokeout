@@ -142,6 +142,29 @@ because the process name says so.
   coreutils on every openEuler install (it aliases sm3sum, the chinese
   sm3 hash, to cksum), so the target exists on any box
 
+## refs
+
+- hcs running gala-gopher as its ebpf collection component (thousands of
+  production customers, 99 percent topology accuracy, elb/apic cases):
+  https://bbs.huaweicloud.cn/blogs/456067
+- carriers and banks running openEuler in core business systems:
+  https://wap.eastmoney.com/a/202312212939166062.html
+- china mobile (zhejiang) service adaptation on openEuler:
+  https://www.openeuler.org/en/showcase/provider/005p41c5-a0b2-e850f4211aa0/
+- china telecom ctyunos, soe and government sector deployments:
+  https://superuser.openinfra.org/articles/china-telecom-esurfing-cloud-showcases-openeuler-whitepaper
+- openEuler industry case collection (telecom, mobile cloud, finance):
+  https://www.openeuler.org/whitepaper/OpenAtom%20openEuler%20%E8%A1%8C%E4%B8%9A%E5%BA%94%E7%94%A8%E6%A1%88%E4%BE%8B%E9%9B%86.pdf
+- market share and install base projections:
+  https://news.mydrivers.com/1/1152/1152100.htm
+  https://www.openeuler.org/zh/news/openEuler/20241122-1000/20241122-1000
+- root requirement quote, official docs:
+  https://docs.openeuler.org/en/docs/25.03/server/maintenance/gala/using-gala-gopher.html
+- gala-gopher upstream, atomgit:
+  https://atomgit.com/openeuler/gala-gopher
+- prior cve in the same package, ioprobe command injection:
+  https://nvd.nist.gov/vuln/detail/CVE-2024-24890
+
 ## requirements
 
 local unprivileged shell, gala-gopher running, python3 (present on stock
