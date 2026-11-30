@@ -72,20 +72,19 @@ with a projected 22 million installations by end of 2026. gala-gopher ships in t
 
 documented real world use:
 
-- huawei cloud stack, the clearest case. huawei's own engineering blog
-  describes running gala-gopher as its ebpf collection component ("无侵入
-  链路和指标数据采集") with sermant added inside the
-  gopher framework. context given: thousands of hcs production
-  customers, large per region vm fleets. phase one results: 99 percent
-  topology accuracy, communication matrix testing cut from a week to a
-  day, three real elb and apic troubleshooting cases
-- the upstream issue tracker shows unnamed production operators: a
-  multi department rich container host where the single flame graph
-  config broke, gaussdb primary and standby monitored via pgsliprobe,
-  operators asking how to run pyroscope reliably under a-ops
-- the carriers (china mobile, telecom, unicom) are documented openEuler
-  users at core business scale, but no public carrier branded
-  gala-gopher deployment exists. treat that as soil, not proof
+- huawei cloud stack. huawei's engineering blog states hcs runs
+  gala-gopher as its ebpf collection component, with sermant added
+  inside the gopher framework. hcs has thousands of production
+  customers. reported results: 99 percent topology accuracy,
+  communication matrix testing down from a week to a day, three elb and
+  apic cases worked from the data
+- upstream issues filed by production operators: a rich container host
+  shared by several departments where the single flame graph config
+  failed, gaussdb primary and standby under pgsliprobe, a request for
+  running pyroscope reliably under a-ops
+- china mobile, china telecom and china unicom use openEuler in core
+  business systems. no carrier has publicly named a gala-gopher
+  deployment
 
 it is an optional package (`dnf install gala-gopher`, from the EPOL repo),
 but wherever it is installed it runs as root. two supported deployments,
